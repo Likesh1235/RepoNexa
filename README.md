@@ -1,69 +1,251 @@
-# RepoNexa
-**One-click GitHub publishing for Windows, with safe Git error recovery.**
+<p align="center">
+  <img src="docs/banner.svg" alt="RepoNexa — Ship with confidence" width="100%">
+</p>
 
-![RepoNexa dark dashboard](docs/dashboard.png)
+<p align="center">
+  <strong>A local-first Git publishing studio that takes your project from folder to verified GitHub commit.</strong>
+</p>
 
-[View the light-mode dashboard](docs/dashboard-light.png)
+<p align="center">
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-7762F3?style=flat-square&amp;logo=python&amp;logoColor=white">
+  <img alt="Windows first" src="https://img.shields.io/badge/Platform-Windows-0078D4?style=flat-square">
+  <img alt="Local first" src="https://img.shields.io/badge/Architecture-Local--first-2BAF86?style=flat-square">
+  <a href="TEST_RESULTS.txt"><img alt="21 tests passed" src="https://img.shields.io/badge/Tests-21%2F21%20passed-2BAF86?style=flat-square"></a>
+  <a href="https://github.com/Likesh1235/RepoNexa/commit/9c2e54e46e2ca48d2ff2eb1f10d39b65b990e98d"><img alt="Live GitHub push verified" src="https://img.shields.io/badge/Live%20push-Verified-2BAF86?style=flat-square&amp;logo=github"></a>
+</p>
 
-RepoNexa lets you choose a folder, enter a GitHub repository, and push the project from a local browser dashboard instead of typing Git commands. A deterministic Git engine performs the work; optional local AI explains errors without running arbitrary commands.
+<p align="center">
+  <a href="#overview">Overview</a> ·
+  <a href="#dashboard">Dashboard</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#testing">Testing</a>
+</p>
 
-## Quick start (Windows)
-1. Extract `RepoNexa-v2.0.zip` to a normal project folder (not inside the project you want to upload).
-2. If you already have Python 3.10+ and Git installed, double-click **start.bat**. No Python packages are needed.
-3. Otherwise, double-click **setup.bat** to use WinGet, or install [Python](https://www.python.org/downloads/windows/) and [Git for Windows](https://git-scm.com/download/win). [GitHub CLI](https://cli.github.com/) is optional but enables private repository creation and one-click sign-in. Reopen the app after setup.
-4. The app launches in your default browser. Keep its launcher window open. In RepoNexa, choose **Browse** and select your project folder (not an entire drive or home directory).
-5. Paste the GitHub repository URL, e.g. `https://github.com/yourname/myproject`, or enter `yourname/myproject`.
-6. For an empty new repository, create it in GitHub first, or tick **Create missing repository as PRIVATE** (requires signed-in GitHub CLI).
-7. Fill in your commit name/email if Git doesn't already know them. You can use your GitHub noreply email if you want your real address hidden in commits.
-8. If authentication is needed, use **GitHub sign-in** and follow the GitHub browser sign-in. RepoNexa itself does not save credentials or ask for a PAT.
-9. Click **SMART PUSH**. Read the live log; a success result means the remote commit was verified.
+---
 
-A GitHub repository's visibility is controlled on GitHub. When pointing at an existing **public** repo, clicking Smart push publishes the eligible files publicly. Use only your own projects or projects you have permission to publish.
+## Overview
 
-## What it handles
+Publishing a project to GitHub should not require remembering a sequence of commands or troubleshooting rejected pushes for hours. **RepoNexa** is a Windows-first developer tool designed to simplify that workflow without sacrificing control over Git.
 
-| Situation | RepoNexa behavior |
-|---|---|
-| Folder not yet a Git repo | Initializes it and selects the remote/default branch |
-| Missing .gitignore | Creates a conservative ignore template, if enabled |
-| Local changes | Stages and commits eligible files |
-| Unconfigured identity | Uses supplied identity only if missing |
-| Empty/new remote | Pushes and configures upstream |
-| Repeated push/no changes | Verifies current remote commit |
-| Remote ahead / fetch first | Fetches, safely integrates compatible changes, retries a non-fast-forward rejection once |
-| Separate histories (e.g. README created on GitHub) | Stops unless you explicitly opt in to combining histories |
-| Conflicting merge | Aborts the attempted integration; preserves local commit |
-| Merge would delete a tracked local file | Aborts integration; preserves tracked file |
-| Different origin or push URL | Stops rather than replacing the user's remote |
-| Possible key/token or large file | Blocks push and identifies file; checks outgoing commit history too |
-| Authentication/branch protection/network | Explains next action without bypassing GitHub |
-| Unknown error | Shows plain-English rule guidance; optionally asks a local Ollama model to explain |
+Select a local folder, enter a GitHub repository, and click **Smart Push**. RepoNexa validates the destination, checks eligible files and outgoing history, handles safe Git operations, and verifies the remote commit after publication.
 
-**Safety limits:** Secret scanning is heuristic, not a complete security audit. Review project contents and repository visibility before you publish, especially datasets, private documents, data files, and hardcoded credentials. The app never force-pushes, rewrites history, deletes project files intentionally, or executes AI-generated commands. It does create local commits, change staging state, and may create an opted-in merge commit or a missing .gitignore. If a push stops, your changes may remain committed locally. A repository's existing hooks/configuration still apply.
+Its deterministic Git engine handles the actual work. An optional local AI model explains unfamiliar errors without executing generated commands.
 
-Ordinary GitHub files at or above 100 MiB are blocked rather than silently excluded. Configure Git LFS yourself if you intentionally need large assets. Existing merge/rebase operations and unresolved conflicts are not modified. Not every Git error can be automatically fixed safely.
+> **Design principle:** Automate the routine. Explain the uncertain. Stop before destructive changes.
 
-## Optional AI explanation
-Install [Ollama](https://ollama.com/) and download a local model. After an error, click **AI Explain last error** to request an explanation from the first installed non-cloud model. The request goes to loopback port 11434 with a redacted error, not project source. It is advisory only. No cloud model is selected and no AI-suggested commands are executed. The normal upload workflow does not require an LLM, API key, or internet access beyond talking to GitHub.
+## Dashboard
+
+A responsive, browser-based interface runs locally on your computer. No hosted dashboard account or cloud AI subscription is required.
+
+![RepoNexa dark-mode dashboard](docs/dashboard.png)
+
+<details>
+  <summary><strong>Explore light mode</strong></summary>
+  <br>
+  <img src="docs/dashboard-light.png" alt="RepoNexa light-mode dashboard" width="100%">
+</details>
+
+### Key capabilities
+
+| Capability | What RepoNexa does |
+| :--- | :--- |
+| **One-click publishing** | Initialize a repo, stage eligible changes, commit, synchronize, push, and verify. |
+| **Project inspection** | Preview the source folder, repository status, target branch, and changed files before publishing. |
+| **Safe Git recovery** | Fetch remote history, integrate compatible changes, and retry a non-fast-forward rejection once. |
+| **Destination validation** | Stop when an existing origin or push URL differs from the requested target. |
+| **Credential and size checks** | Detect common secret patterns, private-key filenames, and oversized files, including outgoing history. |
+| **Protection against destructive merges** | Abort conflicting integrations or remote changes that would remove tracked local files. |
+| **Repository creation** | Optionally create a missing private repository through authenticated GitHub CLI. |
+| **Live execution monitor** | Follow five pipeline stages, inspect the live log, and review session history. |
+| **Local AI guidance** | Explain errors using rule-based guidance or an optional installed Ollama model. |
+
+## How the push pipeline works
+
+```mermaid
+flowchart LR
+    A["01 · Validate"] --> B["02 · Scan"]
+    B --> C["03 · Commit & sync"]
+    C --> D["04 · Publish"]
+    D --> E["05 · Verify"]
+    B -. "Risk detected" .-> F["Safe stop"]
+    C -. "Conflict or deletion" .-> F
+    D -. "Access or protection error" .-> F
+    E --> G["Remote SHA matches local HEAD"]
+```
+
+1. **Validate:** Confirm the project folder, repository URL, and branch.
+2. **Scan:** Inspect unignored files and detect potential secrets or large data files.
+3. **Commit and sync:** Create a local commit when needed; fetch and integrate compatible remote updates.
+4. **Publish:** Push to the selected GitHub destination without force-pushing.
+5. **Verify:** Compare the remote reference with the local commit and report the result.
+
+## Quick start
+
+### Requirements
+
+| Required | Optional |
+| :--- | :--- |
+| Windows 10/11 | GitHub CLI for guided sign-in and private repository creation |
+| Python 3.10+ | Ollama and an already downloaded local model for AI explanations |
+| Git for Windows | A GitHub account with write access to the target repository |
+
+**No third-party Python packages are required for the standard app.**
+
+### 1. Download and launch
+
+Download the source using [Code → Download ZIP](https://github.com/Likesh1235/RepoNexa/archive/refs/heads/main.zip), extract it, then:
+
+- Double-click **`start.bat`** if Python and Git are installed.
+- If a prerequisite is missing, run **`setup.bat`** or install [Python](https://www.python.org/downloads/windows/) and [Git for Windows](https://git-scm.com/download/win).
+
+RepoNexa opens in your default browser. Keep the launcher window open while the app is running.
+
+### 2. Connect a repository
+
+1. Click **Browse** to select the root folder of your local project.
+2. Enter your repository URL, such as `https://github.com/yourname/myproject`, or `yourname/myproject`.
+3. Enter a commit message and, if needed, a target branch. Leave the branch empty for automatic selection.
+4. If Git has no configured identity, open **Advanced options** and enter a commit name and email. Use your GitHub noreply address if you do not want your personal email exposed.
+5. If authentication is required, click **GitHub sign-in** and authorize GitHub CLI in your browser, or use your existing Git Credential Manager sign-in.
+
+### 3. Publish
+
+Click **Inspect project** to preview the local status, then **Smart Push**. Wait for the green **Remote verified** status. You can open the published repository directly from the dashboard.
+
+> [!IMPORTANT]
+> An existing public GitHub repository makes eligible files publicly accessible. Verify the destination and contents before publishing. Only upload material you own or have permission to share.
+
+## Recovery behavior
+
+| Scenario | Automatic handling |
+| :--- | :--- |
+| Git has not been initialized | Initialize the repository and select a branch. |
+| Missing ignore file | Create a conservative `.gitignore` only when enabled and no file exists. |
+| Remote has advanced | Fetch and safely merge compatible changes. |
+| Separate Git histories | Stop unless explicitly opted in to combine unrelated histories. |
+| Merge conflict or tracked file removal | Abort the attempted integration to preserve local work. |
+| Wrong origin or push URL | Stop without silently replacing the configured destination. |
+| Possible secret or oversized file | Block the push and identify the suspect file. |
+| Authentication, network, or protected branch | Show the error and next steps rather than bypassing GitHub restrictions. |
+
+### Safety boundaries
+
+RepoNexa does not force-push, rewrite committed history, silently discard project files, bypass repository permissions, or execute commands generated by an AI model. It can create local commits and change staging state; if a push stops, those commits may remain locally.
+
+Credential detection is heuristic, not a complete security audit. Review sensitive data, datasets, API keys, and personal information yourself. Ordinary Git files at or above 100 MiB are blocked instead of silently excluded; use Git LFS separately when appropriate.
+
+Not every Git error can be safely repaired automatically. Existing repository hooks, merge/rebase state, unresolved conflicts, and GitHub policies still apply.
+
+## Optional AI guidance
+
+RepoNexa's normal push pipeline is deterministic and works without an LLM or API key.
+
+To receive AI explanations, install [Ollama](https://ollama.com/) and download a local model. After an error, click **AI explain error**. RepoNexa sends a redacted error message to a local Ollama endpoint at `127.0.0.1:11434`, not your project source. It selects an installed non-cloud model and returns advisory guidance only.
+
+```mermaid
+flowchart TD
+    Error["Git operation error"] --> Rules["Offline rule-based advice"]
+    Error --> Redact["Redact diagnostic text"]
+    Redact --> Ollama["Optional local Ollama model"]
+    Ollama --> Advice["Plain-English explanation"]
+    Rules --> User["Developer reviews next step"]
+    Advice --> User
+```
 
 ## Architecture
 
-- `app.py` — token-protected loopback HTTP backend, live operation status, inspection and launch.
-- `web/` — responsive dashboard, light/dark themes, workflow progress, logs, session history and help.
-- `picker.py` — native folder selection.
-- `engine.py` — explicit Git subprocess arguments, repo validation, secret scan, safe merge, push verification.
-- `diagnose.py` — offline error guidance and optional Ollama API requests.
-- `tests/` — repeatable local Git integration and AI-adapter unit tests.
-- `start.bat` — double-click launcher.
-- `setup.bat` — optional Windows prerequisite setup.
-- `TEST_RESULTS.txt` — verification result from the build environment.
+```mermaid
+flowchart LR
+    UI["Local web dashboard<br/>HTML · CSS · JavaScript"] <--> API["Loopback HTTP API<br/>Python standard library"]
+    API --> Engine["Deterministic Git engine"]
+    Engine --> Git["Native Git subprocesses"]
+    Git --> Remote["GitHub repository"]
+    API --> Picker["Windows folder picker"]
+    API --> Advisor["Diagnostic advisor"]
+    Advisor -. "Optional" .-> AI["Local Ollama"]
+```
+
+| Layer | Implementation |
+| :--- | :--- |
+| Frontend | HTML5, CSS3, vanilla JavaScript; responsive light and dark themes |
+| Backend | Python standard-library HTTP server, loopback binding, session token, origin checks |
+| Git operations | Native Git subprocesses with explicit arguments |
+| Optional AI | Local Ollama HTTP interface with redacted diagnostic input |
+| Test suite | Python unittest, temporary bare Git repositories, optional Chromium browser integration |
+
+<details>
+  <summary><strong>Project structure</strong></summary>
+
+```text
+RepoNexa/
+├── app.py                # Local web server and operation orchestration
+├── engine.py             # Repository validation and Git pipeline
+├── diagnose.py           # Rule-based and local AI explanations
+├── picker.py             # Native folder selection
+├── web/
+│   ├── index.html        # Dashboard layout
+│   ├── styles.css        # Responsive design system
+│   ├── app.js            # Interactive workflows and live status
+│   └── logo.svg          # Brand icon
+├── docs/                 # Branding assets and dashboard previews
+├── tests/                # Engine, diagnostics, HTTP and browser tests
+├── TEST_RESULTS.txt      # Recorded automated test results
+├── setup.bat             # Optional prerequisite installation
+└── start.bat             # Windows launcher
+```
+
+</details>
 
 ## Testing
-Automated tests use temporary local bare Git repositories, not your GitHub account. To run them for development:
-```shell
+
+**21 automated tests passed** in the build environment, including:
+
+- Initial and repeated pushes to disposable bare Git repositories.
+- Remote-ahead synchronization, unrelated histories, merge conflicts, and deletion protection.
+- Incorrect remote destinations, credential patterns, and large-file detection.
+- HTTP authorization, origin restrictions, API validation, and the browser-driven push workflow.
+- Mocked local AI adapter behavior, without reliance on a cloud model.
+
+Run the test suite locally:
+
+```bash
 python -m unittest discover -s tests -v
 ```
 
-The Git engine was tested against actual Git commands for initial and repeat pushes, automatic integration, conflicts, remote deletions, wrong destinations, oversized files, secrets and unrelated histories. AI adapter tests use mocked responses. The HTTP API has authorization checks and tests. The browser integration test runs the dashboard with Chromium, inspects a project, clicks Smart push, verifies a local bare Git repository, checks history, and toggles themes. Windows folder selection, interactive GitHub authentication, and real Ollama inference need validation on a Windows machine. No GitHub credentials or project files from your computer were used in these tests.
+The real browser integration test uses optional Playwright and Chromium development tooling; the core publishing app does not need these dependencies.
 
-This is a working v2 dashboard, not a guarantee that every possible Git/OS/provider error can be fixed.
+### Live GitHub validation
+
+RepoNexa was used to publish its own v2.0 source code to this repository. The application completed all five stages and verified that the remote commit matched the local HEAD.
+
+- **Repository:** `Likesh1235/RepoNexa`
+- **Branch:** `main`
+- **Verified release:** [`9c2e54e`](https://github.com/Likesh1235/RepoNexa/commit/9c2e54e46e2ca48d2ff2eb1f10d39b65b990e98d)
+- **Evidence:** [Automated test results](TEST_RESULTS.txt)
+
+Windows folder-picker behavior and real Ollama inference still require additional Windows-device validation.
+
+## Roadmap
+
+Potential next steps, not features claimed in the current release:
+
+- [ ] Native Windows installer and packaged executable
+- [ ] Multi-repository workspace and persistent activity history
+- [ ] Interactive conflict review and recovery preview
+- [ ] GitHub pull-request workflow and branch management
+- [ ] Expanded credential detection and integration test coverage
+
+## Author
+
+**Likeshkanna S** · [GitHub @Likesh1235](https://github.com/Likesh1235)
+
+Built as an applied AI and developer-tooling project, exploring how deterministic automation and optional AI guidance can make practical engineering workflows safer and easier to use.
+
+---
+
+<p align="center">
+  <img src="web/logo.svg" width="40" alt="RepoNexa logo"><br>
+  <strong>RepoNexa</strong><br>
+  <sub>Less Git friction. More time to build.</sub>
+</p>
