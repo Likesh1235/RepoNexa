@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="RepoNexa — Ship with confidence" width="100%">
+  <img src="readme-assets/hero.png" alt="RepoNexa — Ship with confidence. Dark and light dashboard screenshots in a dimensional layout." width="100%">
 </p>
 
 <p align="center">
