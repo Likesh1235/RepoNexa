@@ -1,0 +1,2 @@
+# No third-party Python dependencies.
+# Python 3.10+ with Tkinter, Git 2.28+; GitHub CLI optional.

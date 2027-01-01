@@ -1,0 +1,26 @@
+test_auth_and_origin (test_dashboard.Dashboard.test_auth_and_origin) ... ok
+test_browser_push_workflow (test_dashboard.Dashboard.test_browser_push_workflow) ... ok
+test_dashboard_and_static_assets (test_dashboard.Dashboard.test_dashboard_and_static_assets) ... ok
+test_http_push_workflow (test_dashboard.Dashboard.test_http_push_workflow) ... ok
+test_invalid_push (test_dashboard.Dashboard.test_invalid_push) ... ok
+test_local_model_only (test_diagnose.Diagnosis.test_local_model_only) ... ok
+test_no_cloud_fallback (test_diagnose.Diagnosis.test_no_cloud_fallback) ... ok
+test_rule_advice (test_diagnose.Diagnosis.test_rule_advice) ... ok
+test_auto_merge_disabled (test_engine.Integration.test_auto_merge_disabled) ... ok
+test_conflict_stops_and_aborts (test_engine.Integration.test_conflict_stops_and_aborts) ... ok
+test_existing_history_secret (test_engine.Integration.test_existing_history_secret) ... ok
+test_ignored_file (test_engine.Integration.test_ignored_file) ... ok
+test_initial_push_and_repeated_push (test_engine.Integration.test_initial_push_and_repeated_push) ... ok
+test_large_file_block (test_engine.Integration.test_large_file_block) ... ok
+test_remote_changes_auto_merge (test_engine.Integration.test_remote_changes_auto_merge) ... ok
+test_remote_deletion_aborted (test_engine.Integration.test_remote_deletion_aborted) ... ok
+test_target_validation (test_engine.Integration.test_target_validation) ... ok
+test_token_block (test_engine.Integration.test_token_block) ... ok
+test_unrelated_histories_requires_opt_in (test_engine.Integration.test_unrelated_histories_requires_opt_in) ... ok
+test_wrong_origin_stopped (test_engine.Integration.test_wrong_origin_stopped) ... ok
+test_wrong_push_url_stopped (test_engine.Integration.test_wrong_push_url_stopped) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 12.784s
+
+OK
