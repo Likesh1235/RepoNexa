@@ -10,11 +10,12 @@
   <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-7762F3?style=flat-square&amp;logo=python&amp;logoColor=white">
   <img alt="Windows first" src="https://img.shields.io/badge/Platform-Windows-0078D4?style=flat-square">
   <img alt="Local first" src="https://img.shields.io/badge/Architecture-Local--first-2BAF86?style=flat-square">
-  <a href="TEST_RESULTS.txt"><img alt="21 tests passed" src="https://img.shields.io/badge/Tests-21%2F21%20passed-2BAF86?style=flat-square"></a>
+  <a href="TEST_RESULTS.txt"><img alt="26 tests passed" src="https://img.shields.io/badge/Tests-26%2F26%20passed-2BAF86?style=flat-square"></a>
   <a href="https://github.com/Likesh1235/RepoNexa/commit/9c2e54e46e2ca48d2ff2eb1f10d39b65b990e98d"><img alt="Live GitHub push verified" src="https://img.shields.io/badge/Live%20push-Verified-2BAF86?style=flat-square&amp;logo=github"></a>
 </p>
 
 <p align="center">
+  <a href="https://likesh1235.github.io/RepoNexa/">Website &amp; interactive demo</a> ·
   <a href="#overview">Overview</a> ·
   <a href="#dashboard">Dashboard</a> ·
   <a href="#quick-start">Quick start</a> ·
@@ -35,6 +36,8 @@ Its deterministic Git engine handles the actual work. An optional local AI model
 > **Design principle:** Automate the routine. Explain the uncertain. Stop before destructive changes.
 
 ## Dashboard
+
+**[Visit the product website and interactive demo](https://likesh1235.github.io/RepoNexa/)**. The hosted page is a public walkthrough and download hub; actual Git operations run only in the locally installed app.
 
 A responsive, browser-based interface runs locally on your computer. No hosted dashboard account or cloud AI subscription is required.
 
@@ -106,7 +109,7 @@ RepoNexa opens in your default browser. Keep the launcher window open while the 
 1. Click **Browse** to select the root folder of your local project.
 2. Enter your repository URL, such as `https://github.com/yourname/myproject`, or `yourname/myproject`.
 3. Enter a commit message and, if needed, a target branch. Leave the branch empty for automatic selection.
-4. If Git has no configured identity, open **Advanced options** and enter a commit name and email. Use your GitHub noreply address if you do not want your personal email exposed.
+4. Click **Set identity**, then **Use my GitHub identity** to autofill your signed-in GitHub CLI account’s ID-based noreply email, or enter your commit name and GitHub-linked email manually. Verify the address in GitHub Settings → Emails. Both fields override Git identity for this push only; leave both blank to use the existing configuration. Use your GitHub noreply address to avoid exposing your personal email. Inspect the effective author before publishing.
 5. If authentication is required, click **GitHub sign-in** and authorize GitHub CLI in your browser, or use your existing Git Credential Manager sign-in.
 
 ### 3. Publish
@@ -136,6 +139,12 @@ RepoNexa does not force-push, rewrite committed history, silently discard projec
 Credential detection is heuristic, not a complete security audit. Review sensitive data, datasets, API keys, and personal information yourself. Ordinary Git files at or above 100 MiB are blocked instead of silently excluded; use Git LFS separately when appropriate.
 
 Not every Git error can be safely repaired automatically. Existing repository hooks, merge/rebase state, unresolved conflicts, and GitHub policies still apply.
+
+### GitHub contribution attribution
+
+GitHub sign-in authorizes repository access; it does not determine the author recorded in Git commits. RepoNexa now supports an explicit identity for each push and displays the effective author during project inspection and execution. The optional **Use my GitHub identity** control reads the signed-in GitHub CLI account and autofills an ID-based noreply address; users can verify or replace that address before publishing. Enter the name and email connected to your GitHub profile, or copy your GitHub-provided noreply address from [Settings → Emails](https://github.com/settings/emails). Both fields are required for a per-push override; your existing Git configuration is unchanged.
+
+Commits already made with another author's email are not retroactively reassigned. RepoNexa never rewrites Git history to alter attribution. Eligible commits may take up to 24 hours to appear in the contribution graph. See [GitHub's contribution troubleshooting guide](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/troubleshooting-missing-contributions).
 
 ## Optional AI guidance
 
@@ -188,7 +197,7 @@ RepoNexa/
 │   ├── styles.css        # Responsive design system
 │   ├── app.js            # Interactive workflows and live status
 │   └── logo.svg          # Brand icon
-├── docs/                 # Branding assets and dashboard previews
+├── docs/                 # Product website, interactive demo, branding and dashboard previews
 ├── tests/                # Engine, diagnostics, HTTP and browser tests
 ├── TEST_RESULTS.txt      # Recorded automated test results
 ├── setup.bat             # Optional prerequisite installation
@@ -199,12 +208,13 @@ RepoNexa/
 
 ## Testing
 
-**21 automated tests passed** in the build environment, including:
+**26 automated tests passed** in the build environment, including:
 
 - Initial and repeated pushes to disposable bare Git repositories.
 - Remote-ahead synchronization, unrelated histories, merge conflicts, and deletion protection.
 - Incorrect remote destinations, credential patterns, and large-file detection.
 - HTTP authorization, origin restrictions, API validation, and the browser-driven push workflow.
+- Explicit Git author/committer identity overrides, identity preview, missing identity validation, and GitHub CLI identity autofill.
 - Mocked local AI adapter behavior, without reliance on a cloud model.
 
 Run the test suite locally:
@@ -212,6 +222,8 @@ Run the test suite locally:
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+The hosted product demo was separately tested in Chromium for successful publishing simulation, compatible remote recovery, safe conflict/credential stops, reset behavior, and mobile layout.
 
 The real browser integration test uses optional Playwright and Chromium development tooling; the core publishing app does not need these dependencies.
 

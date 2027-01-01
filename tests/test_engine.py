@@ -133,6 +133,34 @@ class Integration(unittest.TestCase):
         with self.assertRaisesRegex(PushError,'Enable safe remote integration'):
             self.push()
         self.assertFalse((self.project/'remote.txt').exists())
+    def test_explicit_identity_overrides_existing_git_config(self):
+        git(self.project,'init','-b','main')
+        git(self.project,'config','user.name','Previous identity')
+        git(self.project,'config','user.email','previous@example.invalid')
+        self.options.author_name='Correct Author'
+        self.options.author_email='correct@example.invalid'
+        result=self.push()
+        self.assertEqual('Correct Author <correct@example.invalid>',git(self.remote,'show','-s','--format=%an <%ae>',result['commit']))
+        self.assertEqual('Correct Author <correct@example.invalid>',git(self.remote,'show','-s','--format=%cn <%ce>',result['commit']))
+        self.assertEqual('previous@example.invalid',git(self.project,'config','--get','user.email'))
+    def test_identity_preview_matches_config_and_override(self):
+        git(self.project,'init','-b','main')
+        git(self.project,'config','user.name','Previous identity')
+        git(self.project,'config','user.email','previous@example.invalid')
+        self.options.author_name=''
+        self.options.author_email=''
+        default=Engine(self.options,self.logs.append,allow_local=True).identity()
+        self.assertEqual(default['author']['email'],'previous@example.invalid')
+        self.options.author_name='Correct Author'
+        self.options.author_email='correct@example.invalid'
+        preview=Engine(self.options,self.logs.append,allow_local=True).identity()
+        self.assertEqual(preview['author']['email'],'correct@example.invalid')
+        self.assertEqual(preview['source'],'explicit for this push')
+    def test_partial_identity_stops(self):
+        self.options.author_email=''
+        with self.assertRaisesRegex(PushError,'both commit name and email'):
+            self.push()
+        self.assertEqual('',git(self.remote,'branch','--list'))
     def test_target_validation(self):
         self.assertEqual(normalize_remote('foo/bar'),'https://github.com/foo/bar.git')
         for bad in ('https://github.com@evil.com/foo/bar','https://secret@github.com/foo/bar','https://example.com/foo/bar','https://github.com/foo/bar?token=a','foo/../bar'):

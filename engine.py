@@ -154,13 +154,32 @@ class Engine:
         if p.returncode:
             raise PushError(redact(p.stderr or p.stdout) + '\nSign in to GitHub CLI and check permissions.')
 
+    def identity(self, require=False):
+        """Resolve explicit operation-only identity or Git's actual default identity."""
+        name = self.o.author_name.strip()
+        email = self.o.author_email.strip()
+        if bool(name) != bool(email):
+            raise PushError('Fill in both commit name and email to override the current Git identity.')
+        if name and email:
+            if any(ch in name for ch in '\r\n<>') or not re.fullmatch(r'[^\s<>@]+@[^\s<>@]+', email):
+                raise PushError('Enter a valid commit name and email, preferably your GitHub-provided noreply address.')
+            # Scope to this engine instance and its child Git processes. Do not change Git config.
+            self.env.update(GIT_AUTHOR_NAME=name, GIT_AUTHOR_EMAIL=email,
+                            GIT_COMMITTER_NAME=name, GIT_COMMITTER_EMAIL=email)
+        def resolve(kind):
+            rc, value, _ = self.cmd('var', f'GIT_{kind}_IDENT', check=False)
+            m = re.fullmatch(r'(.+) <([^<>]+)> \d+ [+-]\d{4}', value)
+            return {'name':m.group(1), 'email':m.group(2)} if rc == 0 and m else None
+        author = resolve('AUTHOR')
+        committer = resolve('COMMITTER')
+        if require and (not author or not committer):
+            raise PushError('Git commit identity is missing. Enter both your name and GitHub-linked email in Advanced options.')
+        return {'author':author, 'committer':committer, 'source':'explicit for this push' if name else 'existing Git identity'}
+
     def ensure_identity(self):
-        for field, supplied in [('user.name', self.o.author_name.strip()), ('user.email', self.o.author_email.strip())]:
-            _, value, _ = self.cmd('config','--get',field,check=False)
-            if not value:
-                if not supplied:
-                    raise PushError(f'Git {field} is missing. Fill in your commit name/email in Settings on the main screen.')
-                self.git('config','--local',field,supplied)
+        identity = self.identity(require=True)
+        author = identity['author']
+        self.log(f"Commit author: {author['name']} <{author['email']}> ({identity['source']}). GitHub contribution attribution depends on this email.")
 
     def check_name(self, name):
         if Path(name).name.lower() in SAFE_ENV:

@@ -31,6 +31,12 @@ $('browse').addEventListener('click',async()=>{
  try{const result=await api('pick',{});if(result.folder){$('folder').value=result.folder;$('inspect-result').classList.add('hidden');alertForm('')}}
  catch(e){alertForm(e.message)}finally{busyButton($('browse'),false)}
 });
+$('set-identity').addEventListener('click',()=>{$('advanced').open=true;$('name').focus();});
+$('use-github-identity').addEventListener('click',async()=>{
+ busyButton($('use-github-identity'),true);alertForm('');
+ try{const a=await api('github-identity',{});$('name').value=a.name;$('email').value=a.email;$('inspect-result').classList.add('hidden');toast('Identity filled for '+a.login+'. Verify this email in GitHub Settings before publishing.')}
+ catch(e){alertForm(e.message)}finally{busyButton($('use-github-identity'),false)}
+});
 $('signin').addEventListener('click',async()=>{
  busyButton($('signin'),true);try{toast((await api('login',{})).message)}catch(e){toast(e.message)}finally{busyButton($('signin'),false)}
 });
@@ -42,12 +48,13 @@ $('inspect').addEventListener('click',async()=>{
   const r=await api('inspect',config());const box=$('inspect-result');box.replaceChildren();
   const title=document.createElement('strong');title.textContent=r.initialized?'Git repository detected':'New local repository';box.append(title);
   const info=document.createElement('div');info.textContent=r.count+' '+r.scope+' · branch: '+r.branch;box.append(info);
+  const attribution=document.createElement('p');const author=r.identity?.author;attribution.textContent=author?'Commit author: '+author.name+' <'+author.email+'> ('+r.identity.source+')':'Commit identity missing. Enter both fields in Advanced options.';box.append(attribution);
   if(r.warning){const warning=document.createElement('p');warning.textContent=r.warning;box.append(warning)}
   if(r.files.length){const list=document.createElement('ul');for(const f of r.files){const row=document.createElement('li');const tag=document.createElement('b');tag.textContent=f.status;const file=document.createElement('span');file.textContent=f.path;row.append(tag,file);list.append(row)}box.append(list)}
   box.classList.remove('hidden');toast('Local inspection complete. No changes made.');
  }catch(e){alertForm(e.message)}finally{busyButton($('inspect'),lastState?.busy??false)}
 });
-for(const id of ['folder','remote'])$(id).addEventListener('input',()=>{$('inspect-result').classList.add('hidden');alertForm('')});
+for(const id of ['folder','remote','name','email'])$(id).addEventListener('input',()=>{$('inspect-result').classList.add('hidden');alertForm('')});
 $('push-form').addEventListener('submit',async e=>{
  e.preventDefault();alertForm('');busyButton($('push'),true);
  try{await api('push',config());await refresh()}

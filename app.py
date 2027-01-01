@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import secrets
+import re
 import shutil
 import subprocess
 import sys
@@ -65,7 +66,7 @@ def inspect_project(payload):
     o=options(payload)
     e=Engine(o,log=lambda _:None)
     exists=e.inspect()
-    data={'initialized':exists,'repo':e.remote,'folder':str(e.folder),'branch':o.branch or 'auto','files':[],'count':0,'scope':'changed files'}
+    data={'initialized':exists,'repo':e.remote,'folder':str(e.folder),'branch':o.branch or 'auto','files':[],'count':0,'scope':'changed files','identity':e.identity()}
     if exists:
         e.in_progress()
         _, branch,_=e.cmd('symbolic-ref','--quiet','--short','HEAD',check=False)
@@ -121,6 +122,27 @@ def tools_status():
         try: version=subprocess.run([git,'--version'],capture_output=True,text=True,timeout=5).stdout.strip().removeprefix('git version ') or 'Installed'
         except (OSError,subprocess.TimeoutExpired):version='Installed'
     return {'git':bool(git),'version':version,'gh':bool(gh)}
+
+def github_identity():
+    """Return a privacy-preserving identity from an explicitly requested CLI account lookup."""
+    gh=shutil.which('gh')
+    if not gh:
+        raise PushError('GitHub CLI is not installed. Enter the email shown in GitHub Settings → Emails manually.')
+    try:
+        p=subprocess.run([gh,'api','user','--jq','{id,login,name}'],capture_output=True,text=True,timeout=20)
+    except (OSError,subprocess.TimeoutExpired) as exc:
+        raise PushError('Could not read the signed-in GitHub CLI account. Try again or enter your identity manually.') from exc
+    if p.returncode:
+        raise PushError('GitHub CLI is not signed in. Use GitHub sign-in or enter your GitHub-linked email manually.')
+    try:
+        account=json.loads(p.stdout)
+        login=account['login'];uid=account['id']
+        if not isinstance(uid,int) or uid<=0 or not isinstance(login,str) or not re.fullmatch(r'[A-Za-z0-9-]+',login): raise ValueError()
+    except (ValueError,KeyError,TypeError) as exc:
+        raise PushError('GitHub did not return a valid account identity.') from exc
+    name=account.get('name') or login
+    if not isinstance(name,str) or any(c in name for c in '\r\n<>'):name=login
+    return {'login':login,'name':name.strip() or login,'email':f'{uid}+{login}@users.noreply.github.com'}
 
 def login():
     gh=shutil.which('gh')
@@ -188,6 +210,7 @@ class Handler(BaseHTTPRequestHandler):
             if route=='/api/inspect': return self.send_data(inspect_project(p))
             if route=='/api/pick': return self.send_data(pick_folder())
             if route=='/api/login': return self.send_data(login())
+            if route=='/api/github-identity': return self.send_data(github_identity())
             if route=='/api/push': start_push(options(p)); return self.send_data({'ok':True},202)
             if route=='/api/explain': explain();return self.send_data({'ok':True},202)
             return self.send_data({'error':'Unknown endpoint'},404)

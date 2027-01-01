@@ -49,6 +49,21 @@ class Dashboard(unittest.TestCase):
     def test_invalid_push(self):
         with self.assertRaises(HTTPError) as ctx:self.request('/api/push',{'folder':'','remote':''})
         self.assertEqual(ctx.exception.code,400)
+    @patch('app.shutil.which',return_value='gh')
+    @patch('app.subprocess.run')
+    def test_github_identity_returns_noreply_not_private_email(self,run,which):
+        run.return_value=subprocess.CompletedProcess([],0,json.dumps({'login':'ExampleUser','id':12345,'name':'Example User','email':'private@example.com'}),'')
+        status,body=self.request('/api/github-identity',{})
+        result=json.loads(body)
+        self.assertEqual(status,200)
+        self.assertEqual(result['email'],'12345+ExampleUser@users.noreply.github.com')
+        self.assertNotIn('private@example.com',body.decode())
+    @patch('app.shutil.which',return_value='gh')
+    @patch('app.subprocess.run')
+    def test_github_identity_signed_out_fallback(self,run,which):
+        run.return_value=subprocess.CompletedProcess([],1,'','not authenticated')
+        with self.assertRaises(HTTPError) as ctx:self.request('/api/github-identity',{})
+        self.assertEqual(ctx.exception.code,400)
     def test_http_push_workflow(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);remote=root/'remote.git';folder=root/'project';folder.mkdir()
@@ -60,6 +75,7 @@ class Dashboard(unittest.TestCase):
                 payload={'folder':str(folder),'remote':'test-user/test-repo','message':'Publish test','name':'Test','email':'test@example.invalid'}
                 _, inspected=self.request('/api/inspect',payload)
                 self.assertFalse(json.loads(inspected)['initialized'])
+                self.assertEqual(json.loads(inspected)['identity']['author']['email'],'test@example.invalid')
                 self.assertEqual(self.request('/api/push',payload)[0],202)
                 for _ in range(100):
                     result=json.loads(self.request('/api/state')[1])
@@ -67,6 +83,7 @@ class Dashboard(unittest.TestCase):
                     time.sleep(.1)
                 self.assertEqual(result['status'],'success',result)
                 self.assertEqual(result['result']['commit'],git(remote,'rev-parse','main'))
+                self.assertEqual('test@example.invalid',git(remote,'show','-s','--format=%ae','main'))
                 self.assertEqual(len(result['history']),1)
     def test_browser_push_workflow(self):
         try:
@@ -97,6 +114,7 @@ class Dashboard(unittest.TestCase):
                 page.locator('#push').click()
                 page.get_by_text('Remote commit verified. Push complete.',exact=False).wait_for(timeout=30000)
                 self.assertEqual(git(remote,'rev-parse','main'),git(folder,'rev-parse','HEAD'))
+                self.assertEqual('test@example.invalid',git(remote,'show','-s','--format=%ae','main'))
                 page.locator('#theme').click();self.assertEqual(page.locator('html').get_attribute('data-theme'),'light')
                 page.locator('[data-view=history]').first.click();page.get_by_role('heading',name='Push history.').wait_for()
                 self.assertIn('Verified',page.locator('#history-list').inner_text())
